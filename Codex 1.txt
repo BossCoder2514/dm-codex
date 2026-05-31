@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DM Codex</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111827;min-height:100vh;padding:20px;font-family:system-ui,sans-serif;color:#111}
+.app{background:#fff;border-radius:12px;max-width:900px;margin:0 auto;overflow:hidden;border:1px solid rgba(0,0,0,.15)}
+.topbar{background:#f5f5f5;border-bottom:1px solid rgba(0,0,0,.1);padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar-title{font-size:14px;font-weight:500;flex:1;min-width:100px}
+.tabs{display:flex;border-bottom:1px solid rgba(0,0,0,.1)}
+.tab{padding:9px 18px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:#666;transition:all .12s}
+.tab:hover{color:#111}
+.tab.on{color:#111;border-bottom-color:#111;font-weight:500}
+.pane{display:none;padding:14px}
+.pane.on{display:block}
+button{font-family:inherit;font-size:12px;padding:5px 12px;border:1px solid rgba(0,0,0,.2);border-radius:8px;cursor:pointer;background:transparent;color:#111;transition:background .1s;white-space:nowrap}
+button:hover{background:#f0f0f0}
+button.pri{background:#111;color:#fff;border-color:#111}
+button.pri:hover{opacity:.85}
+button.red{color:#c00;border-color:#c00}
+button.red:hover{background:#fff0f0}
+label{font-size:11px;font-weight:500;color:#666;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+input,select,textarea{font-family:inherit;font-size:13px;border:1px solid rgba(0,0,0,.2);border-radius:8px;padding:6px 8px;background:#fff;color:#111;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(0,0,0,.5)}
+textarea{resize:vertical;min-height:60px}
+.fg{margin-bottom:10px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sec{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:#666;border-bottom:1px solid rgba(0,0,0,.1);padding-bottom:5px;margin:12px 0 10px}
+.rcard{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:9px 11px;cursor:pointer;transition:border-color .1s}
+.rcard:hover{border-color:rgba(0,0,0,.25)}
+.rcard.sel{border-color:rgba(0,0,0,.5);background:#f8f8f8}
+.rcard-name{font-size:13px;font-weight:500}
+.rcard-meta{font-size:11px;color:#666;margin-top:3px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500}
+.b-encounter,.b-enc{background:#FCEBEB;color:#791F1F}
+.b-trap{background:#FAEEDA;color:#633806}
+.b-special{background:#E6F1FB;color:#0C447C}
+.b-boss{background:#EEEDFE;color:#3C3489}
+.b-empty{background:#f0f0f0;color:#555;border:1px solid rgba(0,0,0,.1)}
+.b-party{background:#EAF3DE;color:#27500A}
+.mblock{background:#f8f8f8;border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:9px;margin-bottom:8px}
+.mblock-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.mblock-name{font-size:13px;font-weight:500}
+.sg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:6px 0;text-align:center}
+.sc{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:4px;padding:3px 2px}
+.sl{font-size:9px;font-weight:500;color:#666;text-transform:uppercase}
+.sv{font-size:12px;font-weight:500}
+.sm{font-size:10px;color:#888}
+.gcell{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:8px;min-height:76px;cursor:pointer;transition:border-color .1s}
+.gcell:hover{border-color:rgba(0,0,0,.25)}
+.gcell.cur{border:2px solid #111}
+.gcell.vis{opacity:.55}
+.gcell-pos{font-size:9px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px}
+.gcell-name{font-size:11px;font-weight:500;line-height:1.3}
+.gcell-type{margin-top:4px}
+.t-encounter{border-left:2px solid #E24B4A;border-radius:0}
+.t-trap{border-left:2px solid #BA7517;border-radius:0}
+.t-special{border-left:2px solid #378ADD;border-radius:0}
+.t-boss{border-left:2px solid #7F77DD;border-radius:0}
+.t-empty{border-left:2px solid #ccc;border-radius:0}
+.ibox{background:#f8f8f8;border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:12px;margin-bottom:10px}
+.ibox h3{font-size:15px;font-weight:500;margin-bottom:8px}
+.flavor{font-size:13px;line-height:1.6;margin-bottom:8px}
+.dmnote{font-size:12px;color:#666;font-style:italic;padding:7px 9px;border-left:2px solid #ccc;margin-bottom:9px}
+.sblk{background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:9px;margin-bottom:7px}
+.sblk-name{font-size:13px;font-weight:500;color:#c00;margin-bottom:5px}
+.xprow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;font-size:12px;color:#666}
+.diff{font-size:11px;font-weight:500;padding:2px 7px;border-radius:4px}
+.d-trivial,.d-easy{background:#EAF3DE;color:#27500A}
+.d-medium{background:#FAEEDA;color:#633806}
+.d-hard{background:#FCEBEB;color:#791F1F}
+.d-deadly{background:#EEEDFE;color:#3C3489}
+.logbox{background:#f8f8f8;border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:9px;font-size:11px;color:#666;font-family:monospace;max-height:110px;overflow-y:auto}
+.logline{margin:1px 0}
+.ps-wrap{display:flex;gap:10px;flex-wrap:wrap}
+.ps-wrap label{display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:#111;cursor:pointer;font-weight:400;margin:0}
+.ps-wrap input[type=checkbox]{width:auto;margin:0}
+.tr-row{display:flex;gap:6px;margin-bottom:6px;align-items:flex-start}
+.tr-row .fg{margin:0;flex:1}
+.tr-row .fg:first-child{flex:0 0 120px}
+.copy-panel{background:#f5f5f5;border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:12px;margin-top:12px}
+.copy-panel textarea{font-family:monospace;font-size:10px;min-height:100px;background:#fff;color:#111}
+.copy-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.copy-panel-head span{font-size:12px;font-weight:500}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:flex-start;justify-content:center;padding-top:40px;overflow-y:auto}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border:1px solid rgba(0,0,0,.2);border-radius:12px;padding:18px;width:640px;max-width:95vw}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-head h2{font-size:15px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <span class="topbar-title">⚔ DM Codex</span>
+    <button id="btnExpJson">Export JSON</button>
+    <button id="btnImpJson">Import JSON</button>
+    <input type="file" id="fileIn" accept=".json" style="display:none">
+  </div>
+  <div class="tabs">
+    <div class="tab on" data-tab="lib">Room library</div>
+    <div class="tab" data-tab="play">Play mode</div>
+  </div>
+  <div class="pane on" id="pane-lib">
+    <div style="display:grid;grid-template-columns:210px 1fr;gap:14px">
+      <div>
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <select id="fltT" style="flex:1;font-size:11px;padding:4px 6px"><option value="">All types</option><option value="encounter">Encounter</option><option value="trap">Trap</option><option value="special">Special</option><option value="boss">Boss</option><option value="empty">Empty</option></select>
+          <select id="fltP" style="width:68px;font-size:11px;padding:4px 6px"><option value="">Any</option><option value="3">3p</option><option value="4">4p</option><option value="5">5p</option></select>
+        </div>
+        <div id="rList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;min-height:30px"></div>
+        <button class="pri" style="width:100%" id="btnNew">+ New location</button>
+      </div>
+      <div>
+        <div id="edNone" style="padding:30px;text-align:center;color:#888;font-size:13px">Select a location or create a new one</div>
+        <div id="edForm" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <span style="font-size:12px;font-weight:500;color:#666;text-transform:uppercase;letter-spacing:.3px">Edit location</span>
+            <div style="display:flex;gap:6px"><button class="pri" id="btnSave">Save</button><button class="red" id="btnDel">Delete</button></div>
+          </div>
+          <div class="r2"><div class="fg"><label>Name</label><input id="eName" placeholder="The Sunken Vault"></div><div class="fg"><label>Type</label><select id="eType"><option value="encounter">Encounter</option><option value="trap">Trap / hazard</option><option value="special">Special</option><option value="boss">Boss room</option><option value="empty">Empty / flavor</option></select></div></div>
+          <div class="r3"><div class="fg"><label>Dungeon level min</label><input id="eLvMin" type="number" min="1" max="20" value="1"></div><div class="fg"><label>Dungeon level max</label><input id="eLvMax" type="number" min="1" max="20" value="20"></div><div class="fg"><label>Character level</label><input id="eCharLv" type="number" min="1" max="20" value="1"></div></div>
+          <div class="fg"><label>Party sizes this room suits</label><div class="ps-wrap"><label><input type="checkbox" class="psck" value="3"> 3 players</label><label><input type="checkbox" class="psck" value="4"> 4 players</label><label><input type="checkbox" class="psck" value="5"> 5 players</label><span style="font-size:11px;color:#888">(none = any)</span></div></div>
+          <div class="fg"><label>Flavor text</label><textarea id="eDesc" placeholder="The air reeks of rot and old iron…"></textarea></div>
+          <div class="fg"><label>DM notes (private)</label><textarea id="eNotes" placeholder="If players search the altar, roll d6…"></textarea></div>
+          <div class="sec">Monsters</div>
+          <div id="mList"></div>
+          <button id="btnAddM">+ Add monster</button>
+        </div>
+      </div>
+    </div>
+    <div class="copy-panel" id="jsonPanel" style="display:none">
+      <div class="copy-panel-head">
+        <span>JSON backup — select all and copy</span>
+        <div style="display:flex;gap:6px"><button id="btnCopyJson">Copy all</button><button id="btnCloseJson">✕</button></div>
+      </div>
+      <textarea id="jsonTA" readonly onclick="this.select()"></textarea>
+      <div style="font-size:11px;color:#888;margin-top:6px">Save this text somewhere safe. Use Import JSON to restore it.</div>
+    </div>
+  </div>
+  <div class="pane" id="pane-play">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:6px"><label style="margin:0;white-space:nowrap">Dungeon level</label><select id="pLvl" style="width:68px"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select></div>
+      <div style="display:flex;align-items:center;gap:6px"><label style="margin:0;white-space:nowrap">Party size</label><select id="pPS" style="width:62px"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></div>
+      <div style="display:flex;align-items:center;gap:6px"><label style="margin:0;white-space:nowrap">Char level</label><select id="pCL" style="width:62px"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select></div>
+      <button class="pri" id="btnGen">Generate dungeon</button>
+      <span id="lvlLbl" style="font-size:12px;color:#666;margin-left:auto"></span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px" id="dGrid"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div id="aRoom"></div><div class="logbox" id="logBox"><div class="logline">> Awaiting generation…</div></div></div>
+  </div>
+  <div class="modal-bg" id="modalWrap">
+    <div class="modal">
+      <div class="modal-head"><h2>Add monster</h2><button id="btnCloseM">✕</button></div>
+      <div class="r2"><div class="fg"><label>Name</label><input id="mName" placeholder="Goblin Boss"></div><div class="fg"><label>CR</label><input id="mCR" placeholder="1/2"></div></div>
+      <div class="r3"><div class="fg"><label>HP</label><input id="mHP" placeholder="21 (6d6)"></div><div class="fg"><label>AC</label><input id="mAC" placeholder="17"></div><div class="fg"><label>Speed</label><input id="mSpd" placeholder="30 ft"></div></div>
+      <div class="r3"><div class="fg"><label>XP value</label><input id="mXP" type="number" placeholder="100"></div><div class="fg"><label>Quantity</label><input id="mQty" type="number" value="1" min="1"></div><div class="fg"><label>Type</label><input id="mTyp" placeholder="Humanoid"></div></div>
+      <div class="sec">Ability scores</div>
+      <div class="sg"><div class="sc"><div class="sl">STR</div><input id="mSTR" type="number" value="10" style="border:none;background:transparent;text-align:center;padding:1px;width:100%;font-size:13px;font-weight:500"></div><div class="sc"><div class="sl">DEX</div><input id="mDEX" type="number" value="10" style="border:none;background:transparent;text-align:center;padding:1px;width:100%;font-size:13px;font-weight:500"></div><div class="sc"><div class="sl">CON</div><input id="mCON" type="number" value="10" style="border:none;background:transparent;text-align:center;padding:1px;width:100%;font-size:13px;font-weight:500"></div><div class="sc"><div class="sl">INT</div><input id="mINT" type="number" value="10" style="border:none;background:transparent;text-align:center;padding:1px;width:100%;font-size:13px;font-weight:500"></div><div class="sc"><div class="sl">WIS</div><input id="mWIS" type="number" value="10" style="border:none;background:transparent;text-align:center;padding:1px;width:100%;font-size:13px;font-weight:500"></div><div class="sc"><div class="sl">CHA</div><input id="mCHA" type="number" value="10" style="border:none;background:transparent;text-align:center;padding:1px;width:100%;font-size:13px;font-weight:500"></div></div>
+      <div class="r2"><div class="fg"><label>Saving throws</label><input id="mSaves" placeholder="Dex +4, Wis +2"></div><div class="fg"><label>Skills</label><input id="mSkills" placeholder="Stealth +6"></div></div>
+      <div class="r2"><div class="fg"><label>Immunities / resistances</label><input id="mImm" placeholder="Fire, poison"></div><div class="fg"><label>Senses</label><input id="mSens" placeholder="Darkvision 60 ft"></div></div>
+      <div class="sec">Traits</div><div id="traitList"></div><button id="btnAddTr" style="margin-bottom:8px">+ Add trait</button>
+      <div class="sec">Actions</div><div id="actList"></div><button id="btnAddAct" style="margin-bottom:12px">+ Add action</button>
+      <div style="text-align:right"><button class="pri" id="btnSaveM">Add monster</button></div>
+    </div>
+  </div>
+</div>
+<script>
+const XP_T={1:[25,50,75,100],2:[50,100,150,200],3:[75,150,225,400],4:[125,250,375,500],5:[250,500,750,1100],6:[300,600,900,1400],7:[350,750,1100,1700],8:[450,900,1400,2100],9:[550,1100,1600,2400],10:[600,1200,1900,2800],11:[800,1600,2400,3600],12:[1000,2000,3000,4500],13:[1100,2200,3400,5100],14:[1250,2500,3800,5700],15:[1400,2800,4300,6400],16:[1600,3200,4800,7200],17:[2000,3900,5900,8800],18:[2100,4200,6300,9500],19:[2400,4900,7300,10900],20:[2800,5700,8500,12700]};
+function getMult(n,p){const c=Math.min(p-3,2),r=n<=1?0:n<=2?1:n<=6?2:n<=10?3:n<=14?4:5;return[[1,1.5,2,2.5,3,4],[0.5,1,1.5,2,2.5,3],[0.5,1,1.5,1.5,2,2.5]][c][r]}
+function getDiff(xp,cl,p){const t=XP_T[cl]||XP_T[1],px=xp/p;if(px<t[0])return['Trivial','trivial'];if(px<t[1])return['Easy','easy'];if(px<t[2])return['Medium','medium'];if(px<t[3])return['Hard','hard'];return['Deadly','deadly']}
+function ms(s){const m=Math.floor((s-10)/2);return m>=0?'+'+m:''+m}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+const SK='dmcodex_site';
+let rooms=[],editId=null,grid=[],curCell=null;
+function loadData(){try{const d=localStorage.getItem(SK);if(d)rooms=JSON.parse(d)}catch(e){}}
+function persist(){try{localStorage.setItem(SK,JSON.stringify(rooms))}catch(e){}}
+function getPS(r){return r.partySizes&&r.partySizes.length?r.partySizes:[]}
+function renderList(){const el=document.getElementById('rList');const ft=document.getElementById('fltT').value,fp=document.getElementById('fltP').value;const f=rooms.filter(r=>(!ft||r.type===ft)&&(!fp||!getPS(r).length||getPS(r).includes(fp)));if(!f.length){el.innerHTML='<div style="font-size:12px;color:#888;padding:6px 0">'+(rooms.length?'No locations match filters':'No locations yet')+'</div>';return}el.innerHTML=f.map(r=>'<div class="rcard'+(editId===r.id?' sel':'')+'" data-id="'+r.id+'"><div class="rcard-name">'+esc(r.name||'Unnamed')+'</div><div class="rcard-meta"><span class="badge b-'+r.type+'">'+r.type+'</span>'+(getPS(r).length?getPS(r).map(p=>'<span class="badge b-party">'+p+'p</span>').join(''):'<span style="font-size:10px">any</span>')+'<span style="font-size:10px">L'+(r.lvMin||1)+'–'+(r.lvMax||20)+'</span>'+(r.monsters&&r.monsters.length?'<span style="font-size:10px;color:#c00">'+r.monsters.length+'m</span>':'')+'</div></div>').join('');el.querySelectorAll('.rcard').forEach(c=>c.addEventListener('click',()=>selRoom(c.dataset.id)))}
+function selRoom(id){editId=id;const r=rooms.find(x=>x.id===id);if(!r)return;renderList();showEd(r)}
+function showEd(r){document.getElementById('edNone').style.display='none';document.getElementById('edForm').style.display='block';document.getElementById('eName').value=r.name||'';document.getElementById('eType').value=r.type||'encounter';document.getElementById('eLvMin').value=r.lvMin||1;document.getElementById('eLvMax').value=r.lvMax||20;document.getElementById('eCharLv').value=r.charLv||1;document.getElementById('eDesc').value=r.description||'';document.getElementById('eNotes').value=r.notes||'';const ps=getPS(r);document.querySelectorAll('.psck').forEach(c=>c.checked=ps.includes(c.value));renderMons(r.monsters||[])}
+function readEd(){const ps=[];document.querySelectorAll('.psck:checked').forEach(c=>ps.push(c.value));return{name:document.getElementById('eName').value,type:document.getElementById('eType').value,lvMin:+document.getElementById('eLvMin').value||1,lvMax:+document.getElementById('eLvMax').value||20,charLv:+document.getElementById('eCharLv').value||1,partySizes:ps,description:document.getElementById('eDesc').value,notes:document.getElementById('eNotes').value}}
+function renderMons(monsters){document.getElementById('mList').innerHTML=monsters.map((m,i)=>'<div class="mblock"><div class="mblock-head"><span class="mblock-name">'+esc(m.name)+'</span><span class="badge b-enc">×'+(m.qty||1)+'</span><span class="badge b-empty">CR '+(m.cr||'?')+'</span><span class="badge b-empty">'+(m.xp||0)+' XP</span><button class="red" style="margin-left:auto;font-size:11px;padding:2px 8px" onclick="rmMon('+i+')">Remove</button></div><div class="sg" style="font-size:10px">'+['str','dex','con','int','wis','cha'].map(s=>'<div class="sc"><div class="sl">'+s.toUpperCase()+'</div><div class="sv">'+(m[s]||10)+'</div><div class="sm">'+ms(m[s]||10)+'</div></div>').join('')+'</div>'+(m.saves?'<div style="font-size:11px;color:#666"><b>Saves</b> '+esc(m.saves)+'</div>':'')+'</div>').join('')}
+function rmMon(i){const r=rooms.find(x=>x.id===editId);if(r){r.monsters.splice(i,1);persist();renderMons(r.monsters)}}
+document.getElementById('btnNew').addEventListener('click',()=>{const r={id:uid(),name:'New location',type:'encounter',lvMin:1,lvMax:20,charLv:1,partySizes:[],description:'',notes:'',monsters:[]};rooms.push(r);editId=r.id;persist();renderList();showEd(r)});
+document.getElementById('btnSave').addEventListener('click',()=>{if(!editId)return;const i=rooms.findIndex(x=>x.id===editId);if(i<0)return;rooms[i]={...rooms[i],...readEd()};persist();renderList();addLog('Saved: '+rooms[i].name)});
+document.getElementById('btnDel').addEventListener('click',()=>{if(!editId||!confirm('Delete?'))return;rooms=rooms.filter(x=>x.id!==editId);editId=null;persist();renderList();document.getElementById('edNone').style.display='block';document.getElementById('edForm').style.display='none'});
+document.getElementById('fltT').addEventListener('change',renderList);
+document.getElementById('fltP').addEventListener('change',renderList);
+document.getElementById('btnAddM').addEventListener('click',()=>{clearM();document.getElementById('modalWrap').classList.add('on')});
+document.getElementById('btnCloseM').addEventListener('click',()=>document.getElementById('modalWrap').classList.remove('on'));
+document.getElementById('btnAddTr').addEventListener('click',()=>addTA('traitList'));
+document.getElementById('btnAddAct').addEventListener('click',()=>addTA('actList'));
+function addTA(lid){const d=document.createElement('div');d.className='tr-row';d.innerHTML='<div class="fg"><input placeholder="Name"></div><div class="fg" style="flex:2"><input placeholder="Description"></div><button onclick="this.parentNode.remove()">✕</button>';document.getElementById(lid).appendChild(d)}
+function clearM(){['mName','mCR','mHP','mAC','mSpd','mTyp','mSaves','mSkills','mImm','mSens'].forEach(id=>document.getElementById(id).value='');document.getElementById('mXP').value='';document.getElementById('mQty').value='1';['mSTR','mDEX','mCON','mINT','mWIS','mCHA'].forEach(id=>document.getElementById(id).value='10');document.getElementById('traitList').innerHTML='';document.getElementById('actList').innerHTML=''}
+function getTA(lid){return[...document.getElementById(lid).querySelectorAll('.tr-row')].map(r=>{const ins=r.querySelectorAll('input');return{name:ins[0].value,desc:ins[1]?ins[1].value:''}}).filter(t=>t.name)}
+document.getElementById('btnSaveM').addEventListener('click',()=>{const name=document.getElementById('mName').value.trim();if(!name){alert('Name required');return}const m={name,cr:document.getElementById('mCR').value,hp:document.getElementById('mHP').value,ac:document.getElementById('mAC').value,speed:document.getElementById('mSpd').value,xp:+document.getElementById('mXP').value||0,qty:+document.getElementById('mQty').value||1,type:document.getElementById('mTyp').value,saves:document.getElementById('mSaves').value,skills:document.getElementById('mSkills').value,immune:document.getElementById('mImm').value,senses:document.getElementById('mSens').value,str:+document.getElementById('mSTR').value||10,dex:+document.getElementById('mDEX').value||10,con:+document.getElementById('mCON').value||10,int:+document.getElementById('mINT').value||10,wis:+document.getElementById('mWIS').value||10,cha:+document.getElementById('mCHA').value||10,traits:getTA('traitList'),actions:getTA('actList')};const r=rooms.find(x=>x.id===editId);if(r){r.monsters=r.monsters||[];r.monsters.push(m);persist();renderMons(r.monsters)}document.getElementById('modalWrap').classList.remove('on')});
+document.getElementById('btnExpJson').addEventListener('click',()=>{const ta=document.getElementById('jsonTA');ta.value=JSON.stringify({rooms},null,2);const p=document.getElementById('jsonPanel');p.style.display='block';setTimeout(()=>{ta.select();p.scrollIntoView({behavior:'smooth',block:'nearest'})},50)});
+document.getElementById('btnCloseJson').addEventListener('click',()=>document.getElementById('jsonPanel').style.display='none');
+document.getElementById('btnCopyJson').addEventListener('click',()=>{const ta=document.getElementById('jsonTA');ta.select();navigator.clipboard.writeText(ta.value).catch(()=>document.execCommand('copy'));const b=document.getElementById('btnCopyJson');const orig=b.textContent;b.textContent='Copied!';setTimeout(()=>b.textContent=orig,2000)});
+document.getElementById('btnImpJson').addEventListener('click',()=>document.getElementById('fileIn').click());
+document.getElementById('fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=ev=>{try{const d=JSON.parse(ev.target.result);const imp=d.rooms||d;if(Array.isArray(imp)){rooms=imp;persist();renderList();alert('Imported '+rooms.length+' locations')}else alert('No rooms found')}catch(_){alert('Invalid JSON')}};fr.readAsText(f);e.target.value=''});
+function addLog(msg){const lb=document.getElementById('logBox');const d=document.createElement('div');d.className='logline';d.textContent='> '+msg;lb.prepend(d);while(lb.children.length>50)lb.removeChild(lb.lastChild)}
+function compatRooms(type,dlvl,ps){const p=String(ps);return rooms.filter(r=>{if(r.type!==type)return false;if(dlvl<(r.lvMin||1)||dlvl>(r.lvMax||20))return false;const rps=getPS(r);return!rps.length||rps.includes(p)})}
+function genDungeon(){const dlvl=+document.getElementById('pLvl').value,ps=+document.getElementById('pPS').value;document.getElementById('lvlLbl').textContent='Level '+dlvl+' / 20 — '+ps+' players';const TYPES=['encounter','encounter','encounter','trap','special','empty'];const br=Math.floor(Math.random()*4),bc=Math.floor(Math.random()*4);const used=new Set();grid=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++){const boss=r===br&&c===bc;const type=boss?'boss':TYPES[Math.floor(Math.random()*TYPES.length)];const pool=compatRooms(type,dlvl,ps);let room=null;if(pool.length){const av=pool.filter(x=>!used.has(x.id));const pick=av.length?av:pool;room=pick[Math.floor(Math.random()*pick.length)];used.add(room.id)}grid.push({r,c,type,room,visited:false})}curCell=null;renderGrid();addLog('Generated L'+dlvl+' for '+ps+' players');document.getElementById('aRoom').innerHTML=''}
+function renderGrid(){const g=document.getElementById('dGrid');g.innerHTML=grid.map((cell,i)=>'<div class="gcell t-'+cell.type+(cell.visited?' vis':'')+(curCell===i?' cur':'')+'" data-i="'+i+'"><div class="gcell-pos">'+String.fromCharCode(65+cell.c)+(cell.r+1)+'</div><div class="gcell-name">'+esc(cell.room?cell.room.name:'(empty)')+'</div><div class="gcell-type"><span class="badge b-'+cell.type+'">'+cell.type+'</span></div></div>').join('');g.querySelectorAll('.gcell').forEach(c=>c.addEventListener('click',()=>selCell(+c.dataset.i)))}
+function selCell(i){curCell=i;grid[i].visited=true;renderGrid();const cell=grid[i],p=document.getElementById('aRoom');if(!cell.room){p.innerHTML='<div class="ibox"><h3>'+(cell.type==='boss'?'Boss chamber':'Empty location')+'</h3><p class="flavor" style="color:#888">No matching room for type '+cell.type+'.</p></div>';return}const r=cell.room,cl=+document.getElementById('pCL').value,ps=+document.getElementById('pPS').value;let xpHtml='';if(r.monsters&&r.monsters.length){const bxp=r.monsters.reduce((s,m)=>s+(m.xp||0)*(m.qty||1),0);const cnt=r.monsters.reduce((s,m)=>s+(m.qty||1),0);const mult=getMult(cnt,ps),axp=Math.round(bxp*mult);const[dl,dc]=getDiff(axp,cl,ps);xpHtml='<div class="xprow"><span>XP: '+bxp+' × '+mult+' = '+axp+' adjusted</span><span class="diff d-'+dc+'">'+dl+'</span></div>'}const monHtml=(r.monsters||[]).map(m=>'<div class="sblk"><div class="sblk-name">'+esc(m.name)+' <span style="font-size:11px;font-weight:400;color:#888">×'+(m.qty||1)+' CR '+m.cr+' '+m.hp+' HP AC '+m.ac+'</span></div><div class="sg">'+['str','dex','con','int','wis','cha'].map(s=>'<div class="sc"><div class="sl">'+s.toUpperCase()+'</div><div class="sv">'+(m[s]||10)+'</div><div class="sm">'+ms(m[s]||10)+'</div></div>').join('')+'</div>'+(m.saves?'<div style="font-size:11px;color:#666"><b>Saves</b> '+esc(m.saves)+'</div>':'')+(m.skills?'<div style="font-size:11px;color:#666"><b>Skills</b> '+esc(m.skills)+'</div>':'')+(m.senses?'<div style="font-size:11px;color:#666"><b>Senses</b> '+esc(m.senses)+'</div>':'')+(m.immune?'<div style="font-size:11px;color:#666"><b>Immunities</b> '+esc(m.immune)+'</div>':'')+(m.traits&&m.traits.length?m.traits.map(t=>'<div style="font-size:11px;margin-top:3px"><em>'+esc(t.name)+'.</em> '+esc(t.desc)+'</div>').join(''):'')+(m.actions&&m.actions.length?'<div style="font-size:11px;font-weight:500;margin-top:5px;text-transform:uppercase;letter-spacing:.3px;color:#888">Actions</div>'+m.actions.map(a=>'<div style="font-size:11px"><em>'+esc(a.name)+'.</em> '+esc(a.desc)+'</div>').join(''):'')+'</div>').join('');p.innerHTML='<div class="ibox"><h3>'+esc(r.name)+'</h3>'+xpHtml+'<p class="flavor">'+esc(r.description||'No description.')+'</p>'+(r.notes?'<div class="dmnote">'+esc(r.notes)+'</div>':'')+' </div>'+monHtml}
+document.getElementById('btnGen').addEventListener('click',genDungeon);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById('pane-'+t.dataset.tab).classList.add('on')}));
+const BAKED=[];
+loadData();
+if(BAKED&&BAKED.length&&!rooms.length){rooms=BAKED;persist()}
+renderList();
+</script>
+</body>
+</html>
